@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${edition} ? 'Modifier l’unité' : 'Nouvelle unité')}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Unités')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h2 class="page-heading" th:text="${edition} ? 'Modifier l’unité' : 'Nouvelle unité'">Unité</h2>
+                </div>
+                <a th:href="@{/unites}" class="btn btn-outline-secondary btn-sm">Retour à la liste</a>
+            </div>
+
+            <div class="surface-card" style="max-width: 520px;">
+                <div class="surface-card-body">
+                    <form th:action="${edition} ? @{/unites/{id}/modifier(id=${unite.id})} : @{/unites/nouveau}"
+                          th:object="${unite}"
+                          method="post"
+                          novalidate>
+                        <div class="mb-3">
+                            <label for="nom" class="form-label">Nom <span class="text-danger">*</span></label>
+                            <input type="text" id="nom" th:field="*{nom}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('nom')} ? ' is-invalid'" placeholder="Ex. Kilogramme, Litre, Pièce" required>
+                            <div class="invalid-feedback" th:errors="*{nom}"></div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="symbole" class="form-label">Symbole <span class="text-danger">*</span></label>
+                            <input type="text" id="symbole" th:field="*{symbole}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('symbole')} ? ' is-invalid'" placeholder="Ex. kg, L, pcs" required>
+                            <div class="invalid-feedback" th:errors="*{symbole}"></div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary" th:text="${edition} ? 'Enregistrer les modifications' : 'Créer l’unité'">Enregistrer</button>
+                            <a th:href="@{/unites}" class="btn btn-outline-secondary">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

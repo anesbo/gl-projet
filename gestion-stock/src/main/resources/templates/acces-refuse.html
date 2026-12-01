@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Accès refusé')}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Accès refusé')}"></header>
+        <main class="app-content">
+            <div class="surface-card" style="max-width: 520px;">
+                <div class="surface-card-body">
+                    <div class="d-flex align-items-center gap-2 text-danger mb-2">
+                        <i class="bi bi-shield-lock fs-5"></i>
+                        <h2 class="h6 fw-semibold mb-0">Autorisation insuffisante</h2>
+                    </div>
+                    <p class="text-secondary small mb-4">
+                        Votre compte dispose d'un accès en consultation uniquement (tableau de bord, inventaire et historique des mouvements).
+                    </p>
+                    <a th:href="@{/}" class="btn btn-primary btn-sm">Retour au tableau de bord</a>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

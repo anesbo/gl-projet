@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' — Gestion de stock'">Gestion de stock</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/app.css}" rel="stylesheet">
+    <script>
+        (function () {
+            var saved = localStorage.getItem('theme');
+            var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-bs-theme', theme);
+        })();
+    </script>
+</head>
+
+<body>
+
+<!-- Reusable navigation list used by desktop sidebar and mobile offcanvas -->
+<div th:fragment="navItems">
+    <nav class="sidebar-nav" aria-label="Navigation principale">
+        <div class="nav-section-label">Consultation</div>
+        <a th:href="@{/}"
+           class="sidebar-link"
+           th:classappend="${currentPath == '/' or currentPath == '/tableau-de-bord'} ? ' active'">
+            <i class="bi bi-speedometer2"></i>
+            <span>Tableau de bord</span>
+        </a>
+        <a th:href="@{/stock}"
+           class="sidebar-link"
+           th:classappend="${currentPath == '/stock'} ? ' active'">
+            <i class="bi bi-boxes"></i>
+            <span>Inventaire</span>
+        </a>
+        <a th:href="@{/stock/mouvements}"
+           class="sidebar-link"
+           th:classappend="${currentPath != null and currentPath.startsWith('/stock/mouvements')} ? ' active'">
+            <i class="bi bi-arrow-left-right"></i>
+            <span>Mouvements</span>
+        </a>
+
+        <div sec:authorize="hasRole('ADMIN')">
+            <div class="nav-section-label">Catalogue</div>
+            <a th:href="@{/produits}"
+               class="sidebar-link"
+               th:classappend="${currentPath != null and currentPath.startsWith('/produits')} ? ' active'">
+                <i class="bi bi-box-seam"></i>
+                <span>Produits</span>
+            </a>
+            <a th:href="@{/categories}"
+               class="sidebar-link"
+               th:classappend="${currentPath != null and currentPath.startsWith('/categories')} ? ' active'">
+                <i class="bi bi-tags"></i>
+                <span>Catégories</span>
+            </a>
+            <a th:href="@{/unites}"
+               class="sidebar-link"
+               th:classappend="${currentPath != null and currentPath.startsWith('/unites')} ? ' active'">
+                <i class="bi bi-rulers"></i>
+                <span>Unités</span>
+            </a>
+
+            <div class="nav-section-label">Partenaires</div>
+            <a th:href="@{/fournisseurs}"
+               class="sidebar-link"
+               th:classappend="${currentPath != null and currentPath.startsWith('/fournisseurs')} ? ' active'">
+                <i class="bi bi-truck"></i>
+                <span>Fournisseurs</span>
+            </a>
+            <a th:href="@{/services}"
+               class="sidebar-link"
+               th:classappend="${currentPath != null and currentPath.startsWith('/services')} ? ' active'">
+                <i class="bi bi-building"></i>
+                <span>Services bénéficiaires</span>
+            </a>
+
+            <div class="nav-section-label">Opérations</div>
+            <a th:href="@{/bons-livraison}"
+               class="sidebar-link"
+               th:classappend="${currentPath != null and currentPath.startsWith('/bons-livraison')} ? ' active'">
+                <i class="bi bi-file-earmark-arrow-down"></i>
+                <span>Bons de livraison</span>
+            </a>
+            <a th:href="@{/bons-sortie}"
+               class="sidebar-link"
+               th:classappend="${currentPath != null and currentPath.startsWith('/bons-sortie')} ? ' active'">
+                <i class="bi bi-file-earmark-arrow-up"></i>
+                <span>Bons de sortie</span>
+            </a>
+
+            <div class="nav-section-label">Administration</div>
+            <a th:href="@{/h2-console}"
+               class="sidebar-link"
+               data-h2-modal-trigger
+               role="button">
+                <i class="bi bi-database"></i>
+                <span>Console H2</span>
+            </a>
+        </div>
+    </nav>
+</div>
+
+<!-- Desktop sidebar + Mobile offcanvas -->
+<th:block th:fragment="sidebar">
+    <aside class="app-sidebar d-none d-lg-flex">
+        <a th:href="@{/}" class="sidebar-brand">
+            <span class="sidebar-brand-mark"><i class="bi bi-box"></i></span>
+            <span>Gestion de stock</span>
+        </a>
+        <div th:replace="~{fragments/layout :: navItems}"></div>
+    </aside>
+
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel" style="width: 260px;">
+        <div class="offcanvas-header border-bottom py-2 px-3">
+            <a th:href="@{/}" class="sidebar-brand border-0 p-0" id="mobileSidebarLabel">
+                <span class="sidebar-brand-mark"><i class="bi bi-box"></i></span>
+                <span>Gestion de stock</span>
+            </a>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer"></button>
+        </div>
+        <div class="offcanvas-body p-0">
+            <div th:replace="~{fragments/layout :: navItems}"></div>
+        </div>
+    </div>
+</th:block>
+
+<!-- Top bar with burger toggle, page title, connected user, and logout -->
+<header th:fragment="topbar(pageTitle)" class="app-topbar">
+    <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-outline-secondary btn-sm d-lg-none"
+                type="button"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#mobileSidebar"
+                aria-controls="mobileSidebar"
+                aria-label="Ouvrir le menu">
+            <i class="bi bi-list"></i>
+        </button>
+        <h1 class="topbar-title" th:text="${pageTitle}">Tableau de bord</h1>
+    </div>
+
+    <div class="topbar-user" sec:authorize="isAuthenticated()">
+        <button type="button"
+                class="btn btn-outline-secondary btn-sm theme-toggle-btn"
+                data-theme-toggle
+                aria-label="Changer de thème"
+                title="Mode nuit / jour">
+            <i class="bi bi-moon"></i>
+        </button>
+        <div class="user-pill">
+            <i class="bi bi-person-circle text-secondary"></i>
+            <span sec:authentication="name">admin</span>
+            <span class="user-role d-none sm-inline d-sm-inline"
+                  sec:authorize="hasRole('ADMIN')">· Administrateur</span>
+            <span class="user-role d-none d-sm-inline"
+                  sec:authorize="hasRole('USER') and !hasRole('ADMIN')">· Consultation</span>
+        </div>
+        <form th:action="@{/logout}" method="post" class="m-0">
+            <button type="submit" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-box-arrow-right me-1"></i>
+                <span class="d-none d-sm-inline">Déconnexion</span>
+            </button>
+        </form>
+    </div>
+</header>
+
+<!-- Flash messages -->
+<div th:fragment="flash">
+    <div th:if="${succes}" class="app-alert app-alert-success" role="status">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle"></i>
+            <span th:text="${succes}"></span>
+        </div>
+    </div>
+    <div th:if="${erreur}" class="app-alert app-alert-danger" role="alert">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-exclamation-circle"></i>
+            <span th:text="${erreur}"></span>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts & shared modals -->
+<th:block th:fragment="scripts">
+    <!-- Reusable modal for Détails / Modifier / Supprimer / Ajouter / Bons -->
+    <div class="modal fade app-modal" id="appActionModal" tabindex="-1" aria-labelledby="appActionModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" id="appActionModalDialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="appActionModalLabel">Détails</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body" id="appActionModalBody">
+                    <div class="text-center text-secondary py-4 small">Chargement...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Embedded H2 Console modal (stays inside the application) -->
+    <div class="modal fade app-modal" id="h2ConsoleModal" tabindex="-1" aria-labelledby="h2ConsoleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="h2ConsoleModalLabel">Console H2 — Base de données locale</h2>
+                    <div class="d-flex align-items-center gap-2">
+                        <a th:href="@{/h2-console}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>Nouvel onglet
+                        </a>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                </div>
+                <div class="h2-console-bar">
+                    <div>
+                        <span>JDBC URL :</span>
+                        <code class="text-dark ms-1">jdbc:h2:file:./data/gestion-stock</code>
+                        <span class="mx-2">·</span>
+                        <span>Utilisateur :</span>
+                        <code class="text-dark ms-1">sa</code>
+                        <span class="mx-2">·</span>
+                        <span>Mot de passe :</span>
+                        <span class="fst-italic ms-1">(vide)</span>
+                    </div>
+                    <span class="text-muted">Permet de consulter les tables SQL et vérifier la persistance H2.</span>
+                </div>
+                <div class="modal-body p-0">
+                    <iframe id="h2ConsoleFrame" class="h2-console-frame" title="Console H2" data-src="/h2-console"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            // Theme toggle (light / dark)
+            function syncThemeButtons(theme) {
+                document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+                    var icon = btn.querySelector('i');
+                    var isDark = theme === 'dark';
+                    if (icon) {
+                        icon.className = isDark ? 'bi bi-sun' : 'bi bi-moon';
+                    }
+                    btn.setAttribute('aria-label', isDark ? 'Passer au thème clair' : 'Passer au thème nuit');
+                    btn.setAttribute('title', isDark ? 'Thème clair' : 'Thème nuit');
+                });
+            }
+
+            var current = document.documentElement.getAttribute('data-bs-theme') || 'light';
+            syncThemeButtons(current);
+
+            document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var next = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-bs-theme', next);
+                    localStorage.setItem('theme', next);
+                    syncThemeButtons(next);
+                });
+            });
+
+            // Reusable dynamic line binder for Bon de livraison & Bon de sortie forms
+            function initDynamicBonLines(root) {
+                var body = root.querySelector('#linesBody');
+                var addBtn = root.querySelector('#addLineBtn');
+                if (!body || !addBtn || addBtn.dataset.bound === '1') {
+                    return;
+                }
+                addBtn.dataset.bound = '1';
+                var firstRow = body.querySelector('.line-row');
+                if (!firstRow) {
+                    return;
+                }
+                var templateRow = firstRow.cloneNode(true);
+
+                function bindRemove(row) {
+                    var btn = row.querySelector('.remove-line-btn');
+                    if (btn) {
+                        btn.addEventListener('click', function () {
+                            if (body.querySelectorAll('.line-row').length > 1) {
+                                row.remove();
+                            }
+                        });
+                    }
+                }
+
+                body.querySelectorAll('.line-row').forEach(bindRemove);
+
+                addBtn.addEventListener('click', function () {
+                    var newRow = templateRow.cloneNode(true);
+                    var select = newRow.querySelector('select');
+                    if (select) select.value = '';
+                    var qty = newRow.querySelector('input[name="quantites"]');
+                    if (qty) qty.value = '1';
+                    var price = newRow.querySelector('input[name="prixUnitaires"]');
+                    if (price) price.value = '0.00';
+                    bindRemove(newRow);
+                    body.appendChild(newRow);
+                });
+            }
+
+            initDynamicBonLines(document);
+
+            // Modal loader for Détails / Modifier / Supprimer / Ajouter / Bons
+            var modalEl = document.getElementById('appActionModal');
+            var modalDialog = document.getElementById('appActionModalDialog');
+            var modalTitle = document.getElementById('appActionModalLabel');
+            var modalBody = document.getElementById('appActionModalBody');
+            var modalInstance = modalEl ? new bootstrap.Modal(modalEl) : null;
+            var needsReloadOnClose = false;
+
+            if (modalEl) {
+                modalEl.addEventListener('hidden.bs.modal', function () {
+                    if (needsReloadOnClose) {
+                        needsReloadOnClose = false;
+                        window.location.reload();
+                    }
+                });
+            }
+
+            function renderHtmlIntoModal(html, fallbackTitle) {
+                var doc = new DOMParser().parseFromString(html, 'text/html');
+                var content = doc.querySelector('main.app-content');
+                if (!content) {
+                    modalBody.innerHTML = '<div class="app-alert app-alert-danger">Impossible de charger le contenu demandé.</div>';
+                    return;
+                }
+                var heading = content.querySelector('.page-heading');
+                if (heading && heading.textContent.trim()) {
+                    modalTitle.textContent = heading.textContent.trim();
+                } else if (fallbackTitle) {
+                    modalTitle.textContent = fallbackTitle;
+                }
+
+                // Make Cancel / Back buttons inside the modal dismiss the modal cleanly
+                content.querySelectorAll('a.btn-outline-secondary').forEach(function (link) {
+                    var label = link.textContent.trim().toLowerCase();
+                    if (label === 'annuler' || label.indexOf('retour') === 0) {
+                        link.setAttribute('data-bs-dismiss', 'modal');
+                        link.addEventListener('click', function (e) { e.preventDefault(); });
+                    }
+                });
+
+                modalBody.innerHTML = content.innerHTML;
+                initDynamicBonLines(modalBody);
+                bindModalInteractions();
+            }
+
+            function loadModalUrl(url, title, size) {
+                if (!modalInstance) {
+                    window.location.href = url;
+                    return;
+                }
+                modalDialog.classList.remove('modal-md', 'modal-lg', 'modal-xl');
+                modalDialog.classList.add(size === 'xl' ? 'modal-xl' : (size === 'md' ? 'modal-md' : 'modal-lg'));
+                modalTitle.textContent = title || 'Détails';
+                modalBody.innerHTML = '<div class="text-center text-secondary py-4 small">Chargement...</div>';
+                modalInstance.show();
+
+                fetch(url, { credentials: 'same-origin' })
+                    .then(function (res) {
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        return res.text();
+                    })
+                    .then(function (html) {
+                        renderHtmlIntoModal(html, title);
+                    })
+                    .catch(function () {
+                        window.location.href = url;
+                    });
+            }
+
+            function bindModalInteractions() {
+                // Links inside modal (e.g., Modifier from Détails) stay inside the modal
+                modalBody.querySelectorAll('a[href]').forEach(function (link) {
+                    if (link.hasAttribute('data-bs-dismiss') || link.target === '_blank') return;
+                    var href = link.getAttribute('href');
+                    if (!href || href.startsWith('#') || href.startsWith('/stock/mouvements')) return;
+                    link.addEventListener('click', function (e) {
+                        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+                        e.preventDefault();
+                        loadModalUrl(link.href, link.textContent.trim(), modalDialog.classList.contains('modal-xl') ? 'xl' : 'lg');
+                    });
+                });
+
+                // Submit forms inside the modal via fetch
+                modalBody.querySelectorAll('form').forEach(function (form) {
+                    form.addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        var submitter = e.submitter;
+                        if (submitter) submitter.disabled = true;
+
+                        var formData = new FormData(form);
+                        fetch(form.action, {
+                            method: (form.method || 'POST').toUpperCase(),
+                            body: formData,
+                            credentials: 'same-origin'
+                        })
+                            .then(function (res) {
+                                var finalPath = new URL(res.url).pathname;
+                                var stayInModal = /\/(bons-livraison|bons-sortie)\/\d+$/.test(finalPath);
+                                return res.text().then(function (html) {
+                                    return { redirected: res.redirected, url: res.url, stayInModal: stayInModal, html: html };
+                                });
+                            })
+                            .then(function (result) {
+                                if (result.redirected && result.stayInModal) {
+                                    // Keep user in modal for bon details (add/edit lines, validate, cancel)
+                                    needsReloadOnClose = true;
+                                    modalDialog.classList.remove('modal-md', 'modal-lg');
+                                    modalDialog.classList.add('modal-xl');
+                                    renderHtmlIntoModal(result.html, modalTitle.textContent);
+                                } else if (result.redirected) {
+                                    window.location.assign(result.url);
+                                } else {
+                                    // Validation error returned on same URL: re-render form with errors inside modal
+                                    renderHtmlIntoModal(result.html, modalTitle.textContent);
+                                }
+                            })
+                            .catch(function () {
+                                form.submit();
+                            });
+                    });
+                });
+            }
+
+            document.addEventListener('click', function (e) {
+                var trigger = e.target.closest('a[data-modal-link]');
+                if (trigger && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+                    e.preventDefault();
+                    loadModalUrl(
+                        trigger.href,
+                        trigger.getAttribute('data-modal-title') || trigger.textContent.trim(),
+                        trigger.getAttribute('data-modal-size') || 'lg'
+                    );
+                    return;
+                }
+
+                var h2Trigger = e.target.closest('[data-h2-modal-trigger]');
+                if (h2Trigger && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+                    e.preventDefault();
+                    var h2ModalEl = document.getElementById('h2ConsoleModal');
+                    var frame = document.getElementById('h2ConsoleFrame');
+                    if (h2ModalEl && frame) {
+                        if (!frame.getAttribute('src')) {
+                            frame.setAttribute('src', frame.getAttribute('data-src'));
+                        }
+                        var offcanvasEl = document.getElementById('mobileSidebar');
+                        if (offcanvasEl) {
+                            var oc = bootstrap.Offcanvas.getInstance(offcanvasEl);
+                            if (oc) oc.hide();
+                        }
+                        new bootstrap.Modal(h2ModalEl).show();
+                    }
+                }
+            });
+        })();
+    </script>
+</th:block>
+
+</body>
+</html>

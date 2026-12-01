@@ -1,0 +1,6 @@
+# Build & runtime artifacts
+**/target/
+**/data/
+*.log
+.DS_Store
+Thumbs.db

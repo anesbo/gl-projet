@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inventaire du stock')}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Stock — Inventaire')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h2 class="page-heading">Inventaire</h2>
+                    <p class="page-subtitle">Quantités disponibles calculées à partir des mouvements validés.</p>
+                </div>
+                <a th:href="@{/stock/mouvements}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left-right me-1"></i>Historique des mouvements
+                </a>
+            </div>
+
+            <div class="surface-card">
+                <div class="table-responsive">
+                    <table class="table table-clean">
+                        <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Produit</th>
+                            <th>Catégorie</th>
+                            <th class="text-end">Quantité</th>
+                            <th>Unité</th>
+                            <th class="text-end">Seuil d'alerte</th>
+                            <th>État</th>
+                            <th class="text-end">Historique</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${inventaire.isEmpty()}">
+                            <td colspan="8" class="text-center text-secondary py-4">Aucun produit dans le catalogue.</td>
+                        </tr>
+                        <tr th:each="ligne : ${inventaire}">
+                            <td class="tabular-nums fw-medium" th:text="${ligne.produit.code}">CODE</td>
+                            <td th:text="${ligne.produit.designation}">Produit</td>
+                            <td class="text-secondary" th:text="${ligne.produit.categorie.nom}">Catégorie</td>
+                            <td class="text-end tabular-nums fw-medium"
+                                th:classappend="${ligne.enAlerte} ? ' text-danger'"
+                                th:text="${ligne.quantiteDisponible}">0</td>
+                            <td class="text-secondary" th:text="${ligne.produit.unite.nom} + ' (' + ${ligne.produit.unite.symbole} + ')'">Pièce</td>
+                            <td class="text-end tabular-nums text-secondary" th:text="${ligne.produit.seuilAlerte}">5</td>
+                            <td>
+                                <span th:if="${ligne.quantiteDisponible == 0}" class="status-pill status-danger">Rupture</span>
+                                <span th:if="${ligne.quantiteDisponible > 0 and ligne.enAlerte}" class="status-pill status-warning">Alerte</span>
+                                <span th:if="${!ligne.enAlerte}" class="status-pill status-success">Normal</span>
+                            </td>
+                            <td class="text-end">
+                                <a th:href="@{/stock/mouvements(produitId=${ligne.produit.id})}" class="btn btn-outline-secondary btn-sm">
+                                    Mouvements
+                                </a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

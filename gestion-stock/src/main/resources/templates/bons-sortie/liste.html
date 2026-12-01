@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Bons de sortie')}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Bons de sortie')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h2 class="page-heading">Bons de sortie</h2>
+                    <p class="page-subtitle">Distribution de matériel vers les services bénéficiaires.</p>
+                </div>
+                <a th:href="@{/bons-sortie/nouveau}" class="btn btn-primary btn-sm" sec:authorize="hasRole('ADMIN')"
+                   data-modal-link data-modal-size="xl" data-modal-title="Nouveau bon de sortie">
+                    <i class="bi bi-plus-lg me-1"></i>Nouveau bon de sortie
+                </a>
+            </div>
+
+            <div class="surface-card">
+                <div class="table-responsive">
+                    <table class="table table-clean">
+                        <thead>
+                        <tr>
+                            <th>Numéro</th>
+                            <th>Date</th>
+                            <th>Service bénéficiaire</th>
+                            <th class="text-end">Lignes</th>
+                            <th>Statut</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${bons.isEmpty()}">
+                            <td colspan="6" class="text-center text-secondary py-4">Aucun bon de sortie enregistré.</td>
+                        </tr>
+                        <tr th:each="bon : ${bons}">
+                            <td class="tabular-nums fw-medium" th:text="${bon.numero}">BS-2026-0001</td>
+                            <td class="tabular-nums text-secondary" th:text="${#temporals.format(bon.date, 'dd/MM/yyyy')}">01/12/2026</td>
+                            <td th:text="${bon.serviceBeneficiaire.nom}">Service</td>
+                            <td class="text-end tabular-nums text-secondary" th:text="${bon.lignes.size()}">0</td>
+                            <td>
+                                <span th:if="${bon.statut.name() == 'BROUILLON'}" class="status-pill status-warning">Brouillon</span>
+                                <span th:if="${bon.statut.name() == 'VALIDE'}" class="status-pill status-success">Validé</span>
+                                <span th:if="${bon.statut.name() == 'ANNULE'}" class="status-pill status-danger">Annulé</span>
+                            </td>
+                            <td class="text-end">
+                                <a th:href="@{/bons-sortie/{id}(id=${bon.id})}" class="btn btn-outline-secondary btn-sm"
+                                   data-modal-link data-modal-size="xl" th:attr="data-modal-title='Bon de sortie ' + ${bon.numero}">Consulter</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

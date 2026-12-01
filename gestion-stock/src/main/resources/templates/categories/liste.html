@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Catégories')}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Catégories')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h2 class="page-heading">Catégories de produits</h2>
+                    <p class="page-subtitle">Classification des articles du catalogue.</p>
+                </div>
+                <a th:href="@{/categories/nouveau}" class="btn btn-primary btn-sm" sec:authorize="hasRole('ADMIN')"
+                   data-modal-link data-modal-title="Nouvelle catégorie">
+                    <i class="bi bi-plus-lg me-1"></i>Ajouter une catégorie
+                </a>
+            </div>
+
+            <div class="surface-card">
+                <div class="table-responsive">
+                    <table class="table table-clean">
+                        <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Description</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${categories.isEmpty()}">
+                            <td colspan="3" class="text-center text-secondary py-4">Aucune catégorie enregistrée.</td>
+                        </tr>
+                        <tr th:each="c : ${categories}">
+                            <td class="fw-medium" th:text="${c.nom}">Nom</td>
+                            <td class="text-secondary" th:text="${c.description ?: '—'}">—</td>
+                            <td class="text-end text-nowrap">
+                                <a th:href="@{/categories/{id}/modifier(id=${c.id})}"
+                                   class="btn btn-outline-secondary btn-sm"
+                                   sec:authorize="hasRole('ADMIN')"
+                                   data-modal-link data-modal-title="Modifier la catégorie">Modifier</a>
+                                <a th:href="@{/categories/{id}/supprimer(id=${c.id})}"
+                                   class="btn btn-outline-danger btn-sm"
+                                   sec:authorize="hasRole('ADMIN')"
+                                   data-modal-link data-modal-size="md" data-modal-title="Supprimer la catégorie">Supprimer</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

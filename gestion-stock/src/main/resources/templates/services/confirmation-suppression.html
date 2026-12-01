@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Supprimer le service')}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Services bénéficiaires')}"></header>
+        <main class="app-content">
+            <div class="surface-card" style="max-width: 520px;">
+                <div class="surface-card-body">
+                    <h2 class="h6 fw-semibold mb-2">Confirmer la suppression</h2>
+                    <p class="text-secondary small mb-4">
+                        Voulez-vous supprimer le service <strong class="text-dark" th:text="${serviceBeneficiaire.nom}">Nom</strong> ?
+                        Cette action est définitive.
+                    </p>
+                    <form th:action="@{/services/{id}/supprimer(id=${serviceBeneficiaire.id})}" method="post" class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                        <a th:href="@{/services}" class="btn btn-outline-secondary btn-sm">Annuler</a>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

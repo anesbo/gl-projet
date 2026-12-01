@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Supprimer le produit')}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Produits')}"></header>
+        <main class="app-content">
+            <div class="surface-card" style="max-width: 520px;">
+                <div class="surface-card-body">
+                    <h2 class="h6 fw-semibold mb-2">Confirmer la suppression</h2>
+                    <p class="text-secondary small mb-4">
+                        Voulez-vous supprimer le produit <strong class="text-dark" th:text="${produit.designation}">Produit</strong>
+                        (<span class="tabular-nums" th:text="${produit.code}">CODE</span>) ?
+                        La suppression sera refusée s'il figure dans un bon ou un mouvement de stock.
+                    </p>
+                    <form th:action="@{/produits/{id}/supprimer(id=${produit.id})}" method="post" class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                        <a th:href="@{/produits}" class="btn btn-outline-secondary btn-sm">Annuler</a>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

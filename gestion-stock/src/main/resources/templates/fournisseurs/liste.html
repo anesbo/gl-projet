@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Fournisseurs')}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Fournisseurs')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h2 class="page-heading">Fournisseurs</h2>
+                    <p class="page-subtitle">Répertoire des fournisseurs enregistrés.</p>
+                </div>
+                <a th:href="@{/fournisseurs/nouveau}" class="btn btn-primary btn-sm" sec:authorize="hasRole('ADMIN')"
+                   data-modal-link data-modal-title="Nouveau fournisseur">
+                    <i class="bi bi-plus-lg me-1"></i>Ajouter un fournisseur
+                </a>
+            </div>
+
+            <div class="surface-card">
+                <div class="table-responsive">
+                    <table class="table table-clean">
+                        <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Téléphone</th>
+                            <th>Email</th>
+                            <th>Adresse</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${fournisseurs.isEmpty()}">
+                            <td colspan="5" class="text-center text-secondary py-4">Aucun fournisseur enregistré.</td>
+                        </tr>
+                        <tr th:each="f : ${fournisseurs}">
+                            <td class="fw-medium" th:text="${f.nom}">Nom</td>
+                            <td class="tabular-nums text-secondary" th:text="${f.telephone ?: '—'}">—</td>
+                            <td class="text-secondary" th:text="${f.email ?: '—'}">—</td>
+                            <td class="text-secondary" th:text="${f.adresse ?: '—'}">—</td>
+                            <td class="text-end text-nowrap">
+                                <a th:href="@{/fournisseurs/{id}(id=${f.id})}" class="btn btn-outline-secondary btn-sm"
+                                   data-modal-link data-modal-title="Détails du fournisseur">Détails</a>
+                                <a th:href="@{/fournisseurs/{id}/modifier(id=${f.id})}"
+                                   class="btn btn-outline-secondary btn-sm"
+                                   sec:authorize="hasRole('ADMIN')"
+                                   data-modal-link data-modal-title="Modifier le fournisseur">Modifier</a>
+                                <a th:href="@{/fournisseurs/{id}/supprimer(id=${f.id})}"
+                                   class="btn btn-outline-danger btn-sm"
+                                   sec:authorize="hasRole('ADMIN')"
+                                   data-modal-link data-modal-size="md" data-modal-title="Supprimer le fournisseur">Supprimer</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

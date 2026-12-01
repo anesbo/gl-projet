@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Détails fournisseur')}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Fournisseurs')}"></header>
+        <main class="app-content">
+            <div class="page-header">
+                <div>
+                    <h2 class="page-heading" th:text="${fournisseur.nom}">Fournisseur</h2>
+                    <p class="page-subtitle">Fiche détaillée du fournisseur.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a th:href="@{/fournisseurs}" class="btn btn-outline-secondary btn-sm">Retour à la liste</a>
+                    <a th:href="@{/fournisseurs/{id}/modifier(id=${fournisseur.id})}"
+                       class="btn btn-primary btn-sm"
+                       sec:authorize="hasRole('ADMIN')">Modifier</a>
+                </div>
+            </div>
+
+            <div class="surface-card" style="max-width: 680px;">
+                <div class="surface-card-body">
+                    <div class="row g-4">
+                        <div class="col-sm-6">
+                            <div class="meta-label">Nom</div>
+                            <div class="meta-value" th:text="${fournisseur.nom}">—</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="meta-label">Téléphone</div>
+                            <div class="meta-value tabular-nums" th:text="${fournisseur.telephone ?: 'Non renseigné'}">—</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="meta-label">Email</div>
+                            <div class="meta-value" th:text="${fournisseur.email ?: 'Non renseigné'}">—</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="meta-label">Adresse</div>
+                            <div class="meta-value" th:text="${fournisseur.adresse ?: 'Non renseignée'}">—</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

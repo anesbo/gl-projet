@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Unités')}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Unités')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h2 class="page-heading">Unités de mesure</h2>
+                    <p class="page-subtitle">Unités utilisées pour quantifier les produits en stock.</p>
+                </div>
+                <a th:href="@{/unites/nouveau}" class="btn btn-primary btn-sm" sec:authorize="hasRole('ADMIN')"
+                   data-modal-link data-modal-title="Nouvelle unité">
+                    <i class="bi bi-plus-lg me-1"></i>Ajouter une unité
+                </a>
+            </div>
+
+            <div class="surface-card">
+                <div class="table-responsive">
+                    <table class="table table-clean">
+                        <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Symbole</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${unites.isEmpty()}">
+                            <td colspan="3" class="text-center text-secondary py-4">Aucune unité enregistrée.</td>
+                        </tr>
+                        <tr th:each="u : ${unites}">
+                            <td class="fw-medium" th:text="${u.nom}">Nom</td>
+                            <td><span class="status-pill status-neutral" th:text="${u.symbole}">pcs</span></td>
+                            <td class="text-end text-nowrap">
+                                <a th:href="@{/unites/{id}/modifier(id=${u.id})}"
+                                   class="btn btn-outline-secondary btn-sm"
+                                   sec:authorize="hasRole('ADMIN')"
+                                   data-modal-link data-modal-title="Modifier l’unité">Modifier</a>
+                                <a th:href="@{/unites/{id}/supprimer(id=${u.id})}"
+                                   class="btn btn-outline-danger btn-sm"
+                                   sec:authorize="hasRole('ADMIN')"
+                                   data-modal-link data-modal-size="md" data-modal-title="Supprimer l’unité">Supprimer</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

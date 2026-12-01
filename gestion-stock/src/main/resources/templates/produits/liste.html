@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Produits')}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Produits')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h2 class="page-heading">Catalogue des produits</h2>
+                    <p class="page-subtitle">Références, catégories, unités et seuils d'alerte.</p>
+                </div>
+                <div class="d-flex gap-2" sec:authorize="hasRole('ADMIN')">
+                    <a th:href="@{/categories}" class="btn btn-outline-secondary btn-sm">Catégories</a>
+                    <a th:href="@{/unites}" class="btn btn-outline-secondary btn-sm">Unités</a>
+                    <a th:href="@{/produits/nouveau}" class="btn btn-primary btn-sm"
+                       data-modal-link data-modal-title="Nouveau produit">
+                        <i class="bi bi-plus-lg me-1"></i>Ajouter un produit
+                    </a>
+                </div>
+            </div>
+
+            <div class="surface-card">
+                <div class="table-responsive">
+                    <table class="table table-clean">
+                        <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Désignation</th>
+                            <th>Catégorie</th>
+                            <th class="text-end">Stock</th>
+                            <th class="text-end">Seuil d'alerte</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${produits.isEmpty()}">
+                            <td colspan="6" class="text-center text-secondary py-4">Aucun produit enregistré.</td>
+                        </tr>
+                        <tr th:each="p : ${produits}" th:with="qte=${stocks.getOrDefault(p.id, 0)}">
+                            <td class="tabular-nums fw-medium" th:text="${p.code}">CODE</td>
+                            <td th:text="${p.designation}">Désignation</td>
+                            <td class="text-secondary" th:text="${p.categorie.nom}">Catégorie</td>
+                            <td class="text-end tabular-nums fw-medium"
+                                th:classappend="${qte <= p.seuilAlerte} ? ' text-danger'">
+                                <span th:text="${qte}">0</span>
+                                <span class="text-secondary fw-normal" th:text="${p.unite.symbole}">pcs</span>
+                            </td>
+                            <td class="text-end tabular-nums text-secondary">
+                                <span th:text="${p.seuilAlerte}">5</span>
+                                <span th:text="${p.unite.symbole}">pcs</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a th:href="@{/produits/{id}(id=${p.id})}" class="btn btn-outline-secondary btn-sm"
+                                   data-modal-link data-modal-title="Détails du produit">Détails</a>
+                                <a th:href="@{/produits/{id}/modifier(id=${p.id})}"
+                                   class="btn btn-outline-secondary btn-sm"
+                                   sec:authorize="hasRole('ADMIN')"
+                                   data-modal-link data-modal-title="Modifier le produit">Modifier</a>
+                                <a th:href="@{/produits/{id}/supprimer(id=${p.id})}"
+                                   class="btn btn-outline-danger btn-sm"
+                                   sec:authorize="hasRole('ADMIN')"
+                                   data-modal-link data-modal-size="md" data-modal-title="Supprimer le produit">Supprimer</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

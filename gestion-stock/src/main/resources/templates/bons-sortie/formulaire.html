@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nouveau bon de sortie')}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Bons de sortie')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h2 class="page-heading">Nouveau bon de sortie</h2>
+                    <p class="page-subtitle">La disponibilité en stock est contrôlée au moment de la validation.</p>
+                </div>
+                <a th:href="@{/bons-sortie}" class="btn btn-outline-secondary btn-sm">Retour à la liste</a>
+            </div>
+
+            <form th:action="@{/bons-sortie/nouveau}" method="post">
+                <div class="surface-card mb-4">
+                    <div class="surface-card-header">
+                        <h3 class="surface-card-title">En-tête du document</h3>
+                    </div>
+                    <div class="surface-card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label for="numero" class="form-label">Numéro</label>
+                                <input type="text" id="numero" name="numero" class="form-control tabular-nums"
+                                       th:value="${numeroSuggere}" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="date" class="form-label">Date <span class="text-danger">*</span></label>
+                                <input type="date" id="date" name="date" class="form-control tabular-nums"
+                                       th:value="${dateAujourdhui}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="serviceId" class="form-label">Service bénéficiaire <span class="text-danger">*</span></label>
+                                <select id="serviceId" name="serviceId" class="form-select" required>
+                                    <option value="">Sélectionner un service</option>
+                                    <option th:each="s : ${services}"
+                                            th:value="${s.id}"
+                                            th:text="${s.nom} + ' (' + ${s.responsable} + ')'"
+                                            th:selected="${selectedServiceId != null and selectedServiceId == s.id}"></option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="surface-card mb-4">
+                    <div class="surface-card-header">
+                        <h3 class="surface-card-title">Lignes de produits</h3>
+                        <button type="button" id="addLineBtn" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-plus-lg me-1"></i>Ajouter une ligne
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-clean" id="linesTable">
+                            <thead>
+                            <tr>
+                                <th style="width: 64%;">Produit (stock disponible)</th>
+                                <th style="width: 24%;">Quantité</th>
+                                <th class="text-end" style="width: 12%;">Action</th>
+                            </tr>
+                            </thead>
+                            <tbody id="linesBody">
+                            <tr class="line-row">
+                                <td>
+                                    <select name="produitIds" class="form-select form-select-sm" required>
+                                        <option value="">Choisir un produit</option>
+                                        <option th:each="p : ${produits}"
+                                                th:value="${p.id}"
+                                                th:text="${p.code} + ' — ' + ${p.designation} + ' [Dispo : ' + ${stocks.getOrDefault(p.id, 0)} + ' ' + ${p.unite.symbole} + ']'"></option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="number" name="quantites" min="1" value="1"
+                                           class="form-control form-control-sm tabular-nums" required>
+                                </td>
+                                <td class="text-end">
+                                    <button type="button" class="btn btn-outline-danger btn-sm remove-line-btn" aria-label="Retirer la ligne">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Enregistrer le brouillon</button>
+                    <a th:href="@{/bons-sortie}" class="btn btn-outline-secondary">Annuler</a>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

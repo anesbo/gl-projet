@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Services bénéficiaires')}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Services bénéficiaires')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h2 class="page-heading">Services bénéficiaires</h2>
+                    <p class="page-subtitle">Départements et services destinataires des sorties de stock.</p>
+                </div>
+                <a th:href="@{/services/nouveau}" class="btn btn-primary btn-sm" sec:authorize="hasRole('ADMIN')"
+                   data-modal-link data-modal-title="Nouveau service">
+                    <i class="bi bi-plus-lg me-1"></i>Ajouter un service
+                </a>
+            </div>
+
+            <div class="surface-card">
+                <div class="table-responsive">
+                    <table class="table table-clean">
+                        <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Responsable</th>
+                            <th>Téléphone</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${services.isEmpty()}">
+                            <td colspan="4" class="text-center text-secondary py-4">Aucun service enregistré.</td>
+                        </tr>
+                        <tr th:each="s : ${services}">
+                            <td class="fw-medium" th:text="${s.nom}">Nom</td>
+                            <td class="text-secondary" th:text="${s.responsable}">Responsable</td>
+                            <td class="tabular-nums text-secondary" th:text="${s.telephone ?: '—'}">—</td>
+                            <td class="text-end text-nowrap">
+                                <a th:href="@{/services/{id}(id=${s.id})}" class="btn btn-outline-secondary btn-sm"
+                                   data-modal-link data-modal-title="Détails du service">Détails</a>
+                                <a th:href="@{/services/{id}/modifier(id=${s.id})}"
+                                   class="btn btn-outline-secondary btn-sm"
+                                   sec:authorize="hasRole('ADMIN')"
+                                   data-modal-link data-modal-title="Modifier le service">Modifier</a>
+                                <a th:href="@{/services/{id}/supprimer(id=${s.id})}"
+                                   class="btn btn-outline-danger btn-sm"
+                                   sec:authorize="hasRole('ADMIN')"
+                                   data-modal-link data-modal-size="md" data-modal-title="Supprimer le service">Supprimer</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Historique des mouvements')}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Stock — Mouvements')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h2 class="page-heading">Historique des mouvements</h2>
+                    <p class="page-subtitle">Traçabilité complète des entrées et sorties liées aux bons validés.</p>
+                </div>
+                <a th:href="@{/stock}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-boxes me-1"></i>Voir l'inventaire
+                </a>
+            </div>
+
+            <!-- Filter bar -->
+            <div class="surface-card mb-4">
+                <div class="surface-card-body py-3">
+                    <form th:action="@{/stock/mouvements}" method="get" class="row g-2 align-items-end">
+                        <div class="col-md-6 col-lg-5">
+                            <label for="produitId" class="form-label mb-1">Filtrer par produit</label>
+                            <select id="produitId" name="produitId" class="form-select form-select-sm">
+                                <option value="">Tous les produits</option>
+                                <option th:each="p : ${produits}"
+                                        th:value="${p.id}"
+                                        th:text="${p.code} + ' — ' + ${p.designation}"
+                                        th:selected="${selectedProduitId != null and selectedProduitId == p.id}"></option>
+                            </select>
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-primary btn-sm">Filtrer</button>
+                            <a th:if="${selectedProduitId != null}" th:href="@{/stock/mouvements}" class="btn btn-outline-secondary btn-sm">
+                                Réinitialiser
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Movements table -->
+            <div class="surface-card">
+                <div class="table-responsive">
+                    <table class="table table-clean">
+                        <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Produit</th>
+                            <th>Type</th>
+                            <th class="text-end">Quantité</th>
+                            <th>Document d'origine</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${mouvements.isEmpty()}">
+                            <td colspan="5" class="text-center text-secondary py-4">Aucun mouvement enregistré.</td>
+                        </tr>
+                        <tr th:each="m : ${mouvements}">
+                            <td class="tabular-nums text-secondary" th:text="${#temporals.format(m.date, 'dd/MM/yyyy HH:mm')}">01/12/2026 10:00</td>
+                            <td>
+                                <span class="tabular-nums fw-medium" th:text="${m.produit.code}">CODE</span>
+                                <span class="text-secondary"> — </span>
+                                <span th:text="${m.produit.designation}">Produit</span>
+                            </td>
+                            <td>
+                                <span th:if="${m.type.name() == 'ENTREE'}" class="status-pill status-success">Entrée</span>
+                                <span th:if="${m.type.name() == 'SORTIE'}" class="status-pill status-danger">Sortie</span>
+                            </td>
+                            <td class="text-end tabular-nums fw-medium"
+                                th:classappend="${m.type.name() == 'ENTREE'} ? ' text-success' : ' text-danger'">
+                                <span th:text="${m.type.name() == 'ENTREE' ? '+' + m.quantite : '-' + m.quantite}">+10</span>
+                                <span class="text-secondary fw-normal" th:text="${m.produit.unite.symbole}">pcs</span>
+                            </td>
+                            <td>
+                                <span class="text-secondary small me-1" th:text="${m.typeDocument.libelle}">Bon</span>
+                                <!-- Direct link to originating document for ADMIN -->
+                                <a sec:authorize="hasRole('ADMIN')"
+                                   th:if="${m.typeDocument.name() == 'BON_LIVRAISON'}"
+                                   th:href="@{/bons-livraison/{id}(id=${m.documentId})}"
+                                   class="tabular-nums fw-medium text-decoration-none"
+                                   data-modal-link data-modal-size="xl"
+                                   th:attr="data-modal-title='Bon de livraison ' + ${m.numeroDocument}"
+                                   th:text="${m.numeroDocument}">BL-2026-0001</a>
+                                <a sec:authorize="hasRole('ADMIN')"
+                                   th:if="${m.typeDocument.name() == 'BON_SORTIE'}"
+                                   th:href="@{/bons-sortie/{id}(id=${m.documentId})}"
+                                   class="tabular-nums fw-medium text-decoration-none"
+                                   data-modal-link data-modal-size="xl"
+                                   th:attr="data-modal-title='Bon de sortie ' + ${m.numeroDocument}"
+                                   th:text="${m.numeroDocument}">BS-2026-0001</a>
+                                <!-- Read-only reference badge for USER -->
+                                <span sec:authorize="!hasRole('ADMIN')"
+                                      class="status-pill status-neutral tabular-nums"
+                                      th:text="${m.numeroDocument}">BL-2026-0001</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

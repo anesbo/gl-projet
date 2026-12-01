@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${edition} ? 'Modifier le produit' : 'Nouveau produit')}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Produits')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h2 class="page-heading" th:text="${edition} ? 'Modifier le produit' : 'Nouveau produit'">Produit</h2>
+                    <p class="page-subtitle">Définissez les caractéristiques et le seuil d'alerte du produit.</p>
+                </div>
+                <a th:href="@{/produits}" class="btn btn-outline-secondary btn-sm">Retour à la liste</a>
+            </div>
+
+            <div class="surface-card" style="max-width: 640px;">
+                <div class="surface-card-body">
+                    <form th:action="${edition} ? @{/produits/{id}/modifier(id=${produit.id})} : @{/produits/nouveau}"
+                          th:object="${produit}"
+                          method="post"
+                          novalidate>
+                        <div th:if="${#fields.hasGlobalErrors()}" class="app-alert app-alert-danger py-2 px-3 mb-3">
+                            <span th:each="err : ${#fields.globalErrors()}" th:text="${err}" class="d-block"></span>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-4">
+                                <label for="code" class="form-label">Code <span class="text-danger">*</span></label>
+                                <input type="text" id="code" th:field="*{code}" class="form-control tabular-nums"
+                                       th:classappend="${#fields.hasErrors('code')} ? ' is-invalid'" placeholder="Ex. PAP-A4" required>
+                                <div class="invalid-feedback" th:errors="*{code}"></div>
+                            </div>
+                            <div class="col-sm-8">
+                                <label for="designation" class="form-label">Désignation <span class="text-danger">*</span></label>
+                                <input type="text" id="designation" th:field="*{designation}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('designation')} ? ' is-invalid'" required>
+                                <div class="invalid-feedback" th:errors="*{designation}"></div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label for="categorieId" class="form-label">Catégorie <span class="text-danger">*</span></label>
+                                <select id="categorieId" name="categorieId" class="form-select" required>
+                                    <option value="">Sélectionner une catégorie</option>
+                                    <option th:each="c : ${categories}"
+                                            th:value="${c.id}"
+                                            th:text="${c.nom}"
+                                            th:selected="${selectedCategorieId != null and selectedCategorieId == c.id}"></option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="uniteId" class="form-label">Unité <span class="text-danger">*</span></label>
+                                <select id="uniteId" name="uniteId" class="form-select" required>
+                                    <option value="">Sélectionner une unité</option>
+                                    <option th:each="u : ${unites}"
+                                            th:value="${u.id}"
+                                            th:text="${u.nom} + ' (' + ${u.symbole} + ')'"
+                                            th:selected="${selectedUniteId != null and selectedUniteId == u.id}"></option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-4" style="max-width: 220px;">
+                            <label for="seuilAlerte" class="form-label">Seuil d'alerte <span class="text-danger">*</span></label>
+                            <input type="number" id="seuilAlerte" th:field="*{seuilAlerte}" min="0" class="form-control tabular-nums"
+                                   th:classappend="${#fields.hasErrors('seuilAlerte')} ? ' is-invalid'" required>
+                            <div class="invalid-feedback" th:errors="*{seuilAlerte}"></div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary" th:text="${edition} ? 'Enregistrer les modifications' : 'Créer le produit'">Enregistrer</button>
+                            <a th:href="@{/produits}" class="btn btn-outline-secondary">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

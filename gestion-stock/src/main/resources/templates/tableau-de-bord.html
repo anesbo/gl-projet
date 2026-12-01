@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Tableau de bord')}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Tableau de bord')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h2 class="page-heading">Vue d'ensemble</h2>
+                    <p class="page-subtitle">Indicateurs clés et alertes de réapprovisionnement.</p>
+                </div>
+                <div class="d-flex gap-2" sec:authorize="hasRole('ADMIN')">
+                    <a th:href="@{/bons-livraison/nouveau}" class="btn btn-outline-secondary btn-sm"
+                       data-modal-link data-modal-size="xl" data-modal-title="Nouveau bon de livraison">
+                        <i class="bi bi-file-earmark-arrow-down me-1"></i>Nouvelle livraison
+                    </a>
+                    <a th:href="@{/bons-sortie/nouveau}" class="btn btn-primary btn-sm"
+                       data-modal-link data-modal-size="xl" data-modal-title="Nouveau bon de sortie">
+                        <i class="bi bi-file-earmark-arrow-up me-1"></i>Nouvelle sortie
+                    </a>
+                </div>
+            </div>
+
+            <!-- 5 MVP indicator cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-4 col-xl">
+                    <div class="kpi-card">
+                        <div class="kpi-label">
+                            <span>Produits</span>
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+                        <div class="kpi-value" th:text="${stats.nbProduits}">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl">
+                    <div class="kpi-card">
+                        <div class="kpi-label">
+                            <span>Fournisseurs</span>
+                            <i class="bi bi-truck"></i>
+                        </div>
+                        <div class="kpi-value" th:text="${stats.nbFournisseurs}">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl">
+                    <div class="kpi-card">
+                        <div class="kpi-label">
+                            <span>Services</span>
+                            <i class="bi bi-building"></i>
+                        </div>
+                        <div class="kpi-value" th:text="${stats.nbServices}">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-6 col-xl">
+                    <div class="kpi-card">
+                        <div class="kpi-label">
+                            <span>Livraisons validées</span>
+                            <i class="bi bi-file-earmark-arrow-down"></i>
+                        </div>
+                        <div class="kpi-value" th:text="${stats.nbBonsLivraisonValides}">0</div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-xl">
+                    <div class="kpi-card">
+                        <div class="kpi-label">
+                            <span>Sorties validées</span>
+                            <i class="bi bi-file-earmark-arrow-up"></i>
+                        </div>
+                        <div class="kpi-value" th:text="${stats.nbBonsSortieValides}">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Low stock alerts table -->
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <h3 class="surface-card-title">Alertes de stock faible</h3>
+                        <span class="status-pill status-danger tabular-nums"
+                              th:if="${!stats.alertesStock.isEmpty()}"
+                              th:text="${stats.alertesStock.size()} + ' produit(s)'">0</span>
+                    </div>
+                    <a th:href="@{/stock}" class="btn btn-outline-secondary btn-sm">Voir l'inventaire</a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-clean">
+                        <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Produit</th>
+                            <th>Catégorie</th>
+                            <th class="text-end">Stock actuel</th>
+                            <th class="text-end">Seuil d'alerte</th>
+                            <th>Statut</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${stats.alertesStock.isEmpty()}">
+                            <td colspan="6" class="text-center text-secondary py-4">
+                                Aucun produit sous le seuil d'alerte.
+                            </td>
+                        </tr>
+                        <tr th:each="ligne : ${stats.alertesStock}">
+                            <td class="tabular-nums fw-medium" th:text="${ligne.produit.code}">CODE</td>
+                            <td th:text="${ligne.produit.designation}">Produit</td>
+                            <td class="text-secondary" th:text="${ligne.produit.categorie.nom}">Catégorie</td>
+                            <td class="text-end tabular-nums fw-medium text-danger">
+                                <span th:text="${ligne.quantiteDisponible}">0</span>
+                                <span class="text-secondary fw-normal" th:text="${ligne.produit.unite.symbole}">pcs</span>
+                            </td>
+                            <td class="text-end tabular-nums text-secondary">
+                                <span th:text="${ligne.produit.seuilAlerte}">5</span>
+                                <span th:text="${ligne.produit.unite.symbole}">pcs</span>
+                            </td>
+                            <td>
+                                <span th:if="${ligne.quantiteDisponible == 0}" class="status-pill status-danger">Rupture</span>
+                                <span th:if="${ligne.quantiteDisponible > 0}" class="status-pill status-warning">Stock faible</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

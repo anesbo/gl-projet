@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Bon de sortie ' + ${bon.numero})}"></head>
+<body>
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Bons de sortie')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <div class="d-flex align-items-center gap-2">
+                        <h2 class="page-heading tabular-nums" th:text="${bon.numero}">BS-2026-0001</h2>
+                        <span th:if="${bon.statut.name() == 'BROUILLON'}" class="status-pill status-warning">Brouillon</span>
+                        <span th:if="${bon.statut.name() == 'VALIDE'}" class="status-pill status-success">Validé</span>
+                        <span th:if="${bon.statut.name() == 'ANNULE'}" class="status-pill status-danger">Annulé</span>
+                    </div>
+                    <p class="page-subtitle">Détails du bon de sortie et quantités demandées.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/bons-sortie}" class="btn btn-outline-secondary btn-sm">Retour à la liste</a>
+                    <form th:if="${bon.statut.name() == 'BROUILLON'}"
+                          sec:authorize="hasRole('ADMIN')"
+                          th:action="@{/bons-sortie/{id}/valider(id=${bon.id})}"
+                          method="post"
+                          class="m-0">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="bi bi-check2-circle me-1"></i>Valider
+                        </button>
+                    </form>
+                    <form th:if="${bon.statut.name() == 'BROUILLON'}"
+                          sec:authorize="hasRole('ADMIN')"
+                          th:action="@{/bons-sortie/{id}/annuler(id=${bon.id})}"
+                          method="post"
+                          class="m-0">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-x-circle me-1"></i>Annuler
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Header metadata -->
+            <div class="surface-card mb-4">
+                <div class="surface-card-body">
+                    <div class="row g-4">
+                        <div class="col-sm-4">
+                            <div class="meta-label">Numéro</div>
+                            <div class="meta-value tabular-nums" th:text="${bon.numero}">—</div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="meta-label">Date</div>
+                            <div class="meta-value tabular-nums" th:text="${#temporals.format(bon.date, 'dd/MM/yyyy')}">—</div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="meta-label">Service bénéficiaire</div>
+                            <div class="meta-value" th:text="${bon.serviceBeneficiaire.nom}">—</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product lines -->
+            <div class="surface-card mb-4">
+                <div class="surface-card-header">
+                    <h3 class="surface-card-title">Lignes du bon</h3>
+                    <span class="text-secondary small tabular-nums" th:text="${bon.lignes.size()} + ' ligne(s)'">0</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-clean">
+                        <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Produit</th>
+                            <th class="text-end">Stock actuel</th>
+                            <th class="text-end">Quantité demandée</th>
+                            <th th:if="${bon.statut.name() == 'BROUILLON'}" sec:authorize="hasRole('ADMIN')" class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${bon.lignes.isEmpty()}">
+                            <td colspan="5" class="text-center text-secondary py-4">Aucune ligne sur ce bon.</td>
+                        </tr>
+                        <tr th:each="ligne : ${bon.lignes}" th:with="dispo=${stocks.getOrDefault(ligne.produit.id, 0)}">
+                            <td class="tabular-nums fw-medium" th:text="${ligne.produit.code}">CODE</td>
+                            <td th:text="${ligne.produit.designation}">Produit</td>
+                            <td class="text-end tabular-nums text-secondary">
+                                <span th:text="${dispo}">0</span>
+                                <span th:text="${ligne.produit.unite.symbole}">pcs</span>
+                            </td>
+
+                            <th:block th:if="${bon.statut.name() == 'BROUILLON'}" sec:authorize="hasRole('ADMIN')">
+                                <td class="text-end" style="width: 140px;">
+                                    <form th:id="'edit-bs-' + ${ligne.id}"
+                                          th:action="@{/bons-sortie/{id}/lignes/{ligneId}/modifier(id=${bon.id},ligneId=${ligne.id})}"
+                                          method="post">
+                                        <input type="hidden" name="produitId" th:value="${ligne.produit.id}">
+                                        <input type="number" name="quantite" min="1" th:value="${ligne.quantite}"
+                                               class="form-control form-control-sm text-end tabular-nums" required>
+                                    </form>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <button type="submit" th:attr="form='edit-bs-' + ${ligne.id}" class="btn btn-outline-secondary btn-sm">
+                                        Mettre à jour
+                                    </button>
+                                    <form th:action="@{/bons-sortie/{id}/lignes/{ligneId}/supprimer(id=${bon.id},ligneId=${ligne.id})}"
+                                          method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Retirer</button>
+                                    </form>
+                                </td>
+                            </th:block>
+
+                            <th:block th:unless="${bon.statut.name() == 'BROUILLON'}">
+                                <td class="text-end tabular-nums fw-medium">
+                                    <span th:text="${ligne.quantite}">0</span>
+                                    <span class="text-secondary fw-normal" th:text="${ligne.produit.unite.symbole}">pcs</span>
+                                </td>
+                            </th:block>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Add new line while BROUILLON -->
+            <div class="surface-card" th:if="${bon.statut.name() == 'BROUILLON'}" sec:authorize="hasRole('ADMIN')">
+                <div class="surface-card-header">
+                    <h3 class="surface-card-title">Ajouter une ligne au brouillon</h3>
+                </div>
+                <div class="surface-card-body">
+                    <form th:action="@{/bons-sortie/{id}/lignes(id=${bon.id})}" method="post" class="row g-3 align-items-end">
+                        <div class="col-md-7">
+                            <label for="produitId" class="form-label">Produit</label>
+                            <select id="produitId" name="produitId" class="form-select" required>
+                                <option value="">Choisir un produit</option>
+                                <option th:each="p : ${produits}"
+                                        th:value="${p.id}"
+                                        th:text="${p.code} + ' — ' + ${p.designation} + ' [Dispo : ' + ${stocks.getOrDefault(p.id, 0)} + ' ' + ${p.unite.symbole} + ']'"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="quantite" class="form-label">Quantité</label>
+                            <input type="number" id="quantite" name="quantite" min="1" value="1" class="form-control tabular-nums" required>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">Ajouter</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
